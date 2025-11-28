@@ -13,18 +13,18 @@ function SlotReservation() {
   const { createReservation } = useReservationStore()
   const { address } = useWalletStore()
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null)
-  
+
   const handleReserve = (slotNumber: number) => {
     if (!address) {
       alert('Please connect your wallet first')
       return
     }
-    
+
     const slot = upcomingSlots.find(s => s.slotNumber === slotNumber)
     if (!slot) return
-    
+
     reserveSlot(slotNumber, address)
-    
+
     const reservation = createReservation({
       slotNumber,
       type: slot.type,
@@ -33,23 +33,23 @@ function SlotReservation() {
       account: address,
       reservedAt: Date.now() + slot.eta * 1000,
     })
-    
+
     alert(`Slot #${slotNumber} reserved! Reservation ID: ${reservation.reservationId}`)
   }
-  
+
   return (
     <motion.div
       initial="hidden"
       animate="visible"
       variants={fadeInUp}
-      transition={transition}
+      transition={transition as any}
       className="glass rounded-xl p-6"
     >
       <div className="flex items-center space-x-2 mb-4">
         <Calendar className="w-5 h-5 text-neon-purple" />
         <h3 className="text-lg font-semibold text-white">Reserve Slot</h3>
       </div>
-      
+
       <div className="space-y-3">
         {upcomingSlots.slice(0, 5).map((slot) => (
           <div
@@ -72,11 +72,10 @@ function SlotReservation() {
               <button
                 onClick={() => handleReserve(slot.slotNumber)}
                 disabled={!address || !slot.available}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                  address && slot.available
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${address && slot.available
                     ? 'bg-neon-purple text-white hover:opacity-90'
                     : 'bg-gray-700 text-gray-500 cursor-not-allowed'
-                }`}
+                  }`}
               >
                 Reserve
               </button>

@@ -9,20 +9,20 @@ import { fadeInUp, transition } from '@/lib/animations'
 function MonitoringDashboard() {
   const { metrics, alerts, slotDriftDetected, rpcDesyncDetected, websocketStallDetected } = useMonitoringStore()
   const unacknowledgedAlerts = alerts.filter(a => !a.acknowledged)
-  
+
   return (
     <motion.div
       initial="hidden"
       animate="visible"
       variants={fadeInUp}
-      transition={transition}
+      transition={transition as any}
       className="glass rounded-xl p-6"
     >
       <div className="flex items-center space-x-2 mb-6">
         <Activity className="w-5 h-5 text-neon-cyan" />
         <h3 className="text-lg font-semibold text-white">System Health</h3>
       </div>
-      
+
       {/* Metrics */}
       <div className="grid grid-cols-2 gap-4 mb-6">
         <div className="bg-dark-charcoal rounded-lg p-4">
@@ -50,7 +50,7 @@ function MonitoringDashboard() {
           </div>
         </div>
       </div>
-      
+
       {/* Status Indicators */}
       <div className="space-y-2 mb-6">
         <div className="flex items-center justify-between">
@@ -96,7 +96,7 @@ function MonitoringDashboard() {
           )}
         </div>
       </div>
-      
+
       {/* Alerts */}
       {unacknowledgedAlerts.length > 0 && (
         <div className="bg-trading-red/10 border border-trading-red/50 rounded-lg p-4">

@@ -8,17 +8,17 @@ import { fadeInUp, transition } from '@/lib/animations'
 function SlotOrders() {
   const { orderbook } = useMarketStore()
   const { bids, asks, spread } = orderbook
-  
+
   return (
     <motion.div
       initial="hidden"
       animate="visible"
       variants={fadeInUp}
-      transition={transition}
+      transition={transition as any}
       className="glass rounded-xl p-6 h-full"
     >
       <h2 className="text-xl font-bold text-white mb-4">Live Slot Orders</h2>
-      
+
       <div className="grid grid-cols-2 gap-4 mb-4">
         {/* Buy Orders */}
         <div>

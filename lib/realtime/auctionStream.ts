@@ -5,7 +5,7 @@ import { getRaikuClient } from '@/lib/api/raikuClient'
 class AuctionStream {
   private isRunning = false
   private client = getRaikuClient()
-  
+
   start() {
     if (this.isRunning) return
 
@@ -13,12 +13,12 @@ class AuctionStream {
       console.info('[AuctionStream] Raiku feeds not configured; skipping live auction stream.')
       return
     }
-    
+
     this.isRunning = true
-    
+
     // Connect WebSocket
     this.client.connect()
-    
+
     // Listen for auction updates
     this.client.on('auction', (data: unknown) => {
       const auction = data as {
@@ -30,7 +30,7 @@ class AuctionStream {
         currentBid?: number
         closesAt: number
       }
-      
+
       // Update auction store
       if (auction.type === 'JIT') {
         // Update JIT auction
@@ -54,18 +54,18 @@ class AuctionStream {
             aotAuctions: s.aotAuctions.map(a =>
               a.auctionId === auction.auctionId
                 ? {
-                    ...a,
-                    status: auction.status as any,
-                    currentHighestBid: auction.currentBid || 0,
-                    minimumBid: auction.minimumBid,
-                  }
+                  ...a,
+                  status: auction.status as any,
+                  currentHighestBid: auction.currentBid || 0,
+                  minimumBid: auction.minimumBid,
+                }
                 : a
             ),
           }))
         }
       }
     })
-    
+
     // Listen for bid updates
     this.client.on('bid', (data: unknown) => {
       const bid = data as {
@@ -75,12 +75,12 @@ class AuctionStream {
         account: string
         timestamp: number
       }
-      
+
       // Update bid in appropriate auction
       const state = useAuctionStore.getState()
       const jitAuction = state.jitAuctions.find(a => a.auctionId === bid.auctionId)
       const aotAuction = state.aotAuctions.find(a => a.auctionId === bid.auctionId)
-      
+
       if (jitAuction) {
         useAuctionStore.getState().submitJITBid(bid.auctionId, {
           bidId: bid.bidId,
@@ -96,11 +96,12 @@ class AuctionStream {
           account: bid.account,
           timestamp: bid.timestamp,
           isWinning: false,
+          slotNumber: aotAuction.slotNumber,
         })
       }
     })
   }
-  
+
   stop() {
     this.isRunning = false
     this.client.disconnect()

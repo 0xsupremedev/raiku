@@ -8,21 +8,21 @@ import { fadeInUp, transition } from '@/lib/animations'
 
 function MarketDepth() {
   const { depth } = useMarketStore()
-  
-  const chartData = depth.length > 0 
+
+  const chartData = depth.length > 0
     ? depth.map((d) => ({
-        price: d.price.toFixed(4),
-        demand: d.demand,
-        supply: d.supply,
-      }))
+      price: d.price.toFixed(4),
+      demand: d.demand,
+      supply: d.supply,
+    }))
     : []
-  
+
   return (
     <motion.div
       initial="hidden"
       animate="visible"
       variants={fadeInUp}
-      transition={transition}
+      transition={transition as any}
       className="glass rounded-xl p-6"
     >
       <h3 className="text-lg font-semibold text-white mb-4">Market Depth</h3>

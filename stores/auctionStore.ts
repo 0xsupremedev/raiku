@@ -38,13 +38,14 @@ export interface AOTBid {
   account: string
   timestamp: number
   isWinning: boolean
+  slotNumber: number
 }
 
 interface AuctionState {
   // JIT Auctions
   jitAuctions: JITAuction[]
   activeJITAuction: JITAuction | null
-  
+
   // AOT Auctions
   aotAuctions: AOTAuction[]
   upcomingSlots: Array<{
@@ -53,22 +54,22 @@ interface AuctionState {
     currentBid: number
     auctionId: string
   }>
-  
+
   // User bids
   userBids: {
     jit: JITBid[]
     aot: AOTBid[]
   }
-  
+
   // Actions
   createJITAuction: (minimumBid: number) => JITAuction
   submitJITBid: (auctionId: string, bid: JITBid) => void
   closeJITAuction: (auctionId: string) => void
-  
+
   createAOTAuction: (slotNumber: number, minimumBid: number) => AOTAuction
   submitAOTBid: (auctionId: string, bid: AOTBid) => void
   closeAOTAuction: (auctionId: string) => void
-  
+
   updateUpcomingSlots: (slots: AuctionState['upcomingSlots']) => void
 }
 
@@ -81,7 +82,7 @@ export const useAuctionStore = create<AuctionState>((set, get) => ({
     jit: [],
     aot: [],
   },
-  
+
   createJITAuction: (minimumBid) => {
     const auction: JITAuction = {
       auctionId: `jit-${Date.now()}`,
@@ -91,31 +92,31 @@ export const useAuctionStore = create<AuctionState>((set, get) => ({
       createdAt: Date.now(),
       closesAt: Date.now() + 2000, // 2 seconds for JIT
     }
-    
+
     set((state) => ({
       jitAuctions: [...state.jitAuctions, auction],
       activeJITAuction: auction,
     }))
-    
+
     return auction
   },
-  
+
   submitJITBid: (auctionId, bid) => {
     set((state) => {
       const auction = state.jitAuctions.find(a => a.auctionId === auctionId)
       if (!auction || auction.status !== 'open') return state
-      
+
       const updatedAuction = {
         ...auction,
         currentBids: [...auction.currentBids, bid],
       }
-      
+
       return {
-        jitAuctions: state.jitAuctions.map(a => 
+        jitAuctions: state.jitAuctions.map(a =>
           a.auctionId === auctionId ? updatedAuction : a
         ),
-        activeJITAuction: state.activeJITAuction?.auctionId === auctionId 
-          ? updatedAuction 
+        activeJITAuction: state.activeJITAuction?.auctionId === auctionId
+          ? updatedAuction
           : state.activeJITAuction,
         userBids: {
           ...state.userBids,
@@ -124,7 +125,7 @@ export const useAuctionStore = create<AuctionState>((set, get) => ({
       }
     })
   },
-  
+
   closeJITAuction: (auctionId) => {
     set((state) => ({
       jitAuctions: state.jitAuctions.map(a =>
@@ -135,7 +136,7 @@ export const useAuctionStore = create<AuctionState>((set, get) => ({
         : state.activeJITAuction,
     }))
   },
-  
+
   createAOTAuction: (slotNumber, minimumBid) => {
     const auction: AOTAuction = {
       auctionId: `aot-${slotNumber}-${Date.now()}`,
@@ -150,42 +151,42 @@ export const useAuctionStore = create<AuctionState>((set, get) => ({
       closesAt: Date.now() + 300000, // 5 minutes
       antiSnipingExtension: 30, // 30 seconds
     }
-    
+
     set((state) => ({
       aotAuctions: [...state.aotAuctions, auction],
     }))
-    
+
     return auction
   },
-  
+
   submitAOTBid: (auctionId, bid) => {
     set((state) => {
       const auction = state.aotAuctions.find(a => a.auctionId === auctionId)
       if (!auction || auction.status !== 'open') return state
-      
+
       // Check if bid is high enough
       const requiredBid = auction.currentHighestBid + auction.bidIncrement
       if (bid.amount < requiredBid && bid.amount < auction.minimumBid) {
         return state
       }
-      
+
       // Extend auction if bid in final seconds (anti-sniping)
       const timeRemaining = auction.closesAt - Date.now()
       const newClosesAt = timeRemaining < auction.antiSnipingExtension * 1000
         ? Date.now() + auction.antiSnipingExtension * 1000
         : auction.closesAt
-      
+
       const updatedBidHistory = [...auction.bidHistory, bid].map(b => ({
         ...b,
         isWinning: false,
       }))
-      
+
       // Mark highest bid as winning
-      const highestBid = updatedBidHistory.reduce((max, b) => 
+      const highestBid = updatedBidHistory.reduce((max, b) =>
         b.amount > max.amount ? b : max, bid
       )
       highestBid.isWinning = true
-      
+
       const updatedAuction: AOTAuction = {
         ...auction,
         currentHighestBid: bid.amount,
@@ -193,7 +194,7 @@ export const useAuctionStore = create<AuctionState>((set, get) => ({
         bidHistory: updatedBidHistory,
         closesAt: newClosesAt,
       }
-      
+
       return {
         aotAuctions: state.aotAuctions.map(a =>
           a.auctionId === auctionId ? updatedAuction : a
@@ -205,7 +206,7 @@ export const useAuctionStore = create<AuctionState>((set, get) => ({
       }
     })
   },
-  
+
   closeAOTAuction: (auctionId) => {
     set((state) => ({
       aotAuctions: state.aotAuctions.map(a =>
@@ -213,7 +214,7 @@ export const useAuctionStore = create<AuctionState>((set, get) => ({
       ),
     }))
   },
-  
+
   updateUpcomingSlots: (slots) => set({ upcomingSlots: slots }),
 }))
 

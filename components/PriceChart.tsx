@@ -1,12 +1,14 @@
 'use client'
 
 import { memo, useMemo } from 'react'
+import { motion } from 'framer-motion'
 import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts'
 import { useMarketStore } from '@/stores/marketStore'
+import { fadeInUp, transition } from '@/lib/animations'
 
 function PriceChart() {
   const { priceHistory, currentPrice, priceChangePercent, volume } = useMarketStore()
-  
+
   const chartData = useMemo(() => {
     return priceHistory.map((data, index) => ({
       date: new Date(data.timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
@@ -14,20 +16,20 @@ function PriceChart() {
       volume: data.volume,
     }))
   }, [priceHistory])
-  
+
   const displayPrice = currentPrice.toFixed(5)
-  const displayVolume = volume >= 1000000 
+  const displayVolume = volume >= 1000000
     ? `${(volume / 1000000).toFixed(1)}M`
     : `${(volume / 1000).toFixed(0)}K`
   const priceChangeColor = priceChangePercent >= 0 ? 'text-trading-green' : 'text-trading-red'
   const priceChangeSign = priceChangePercent >= 0 ? '+' : ''
-  
+
   return (
     <motion.div
       initial="hidden"
       animate="visible"
       variants={fadeInUp}
-      transition={transition}
+      transition={transition as any}
       className="glass rounded-xl p-6"
     >
       <div className="flex justify-between items-center mb-4">

@@ -15,11 +15,11 @@ function AOTAuctionPanel() {
   const { latestSlot } = useSlotTimelineStore()
   const { address } = useWalletStore()
   const { setPendingTransaction } = useSecurityStore()
-  
+
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null)
   const [bidAmount, setBidAmount] = useState('')
   const [timeRemaining, setTimeRemaining] = useState<Record<string, number>>({})
-  
+
   // Update time remaining for all auctions
   useEffect(() => {
     const interval = setInterval(() => {
@@ -31,55 +31,56 @@ function AOTAuctionPanel() {
       })
       setTimeRemaining(times)
     }, 100)
-    
+
     return () => clearInterval(interval)
   }, [aotAuctions])
-  
+
   // Get auction for selected slot
   const selectedAuction = selectedSlot
     ? aotAuctions.find(a => a.slotNumber === selectedSlot && a.status === 'open')
     : null
-  
+
   const handleCreateAuction = (slotNumber: number) => {
     if (slotNumber <= latestSlot + 35) {
       alert('AOT slots must be at least 35 slots ahead')
       return
     }
-    
+
     const minimumBid = 0.0040
     createAOTAuction(slotNumber, minimumBid)
     setSelectedSlot(slotNumber)
   }
-  
+
   const handleSubmitBid = () => {
     if (!selectedAuction || !address || !selectedSlot) return
-    
+
     const bid = {
       bidId: `bid-${Date.now()}`,
       amount: parseFloat(bidAmount),
       account: address,
       timestamp: Date.now(),
       isWinning: false,
+      slotNumber: selectedSlot,
     }
-    
+
     // Validate bid
     const validation = validateAOTBid(bid, latestSlot, selectedAuction.minimumBid)
     if (!validation.valid) {
       alert(validation.errors[0])
       return
     }
-    
+
     // Check minimum bid requirement
     const requiredBid = Math.max(
       selectedAuction.currentHighestBid + selectedAuction.bidIncrement,
       selectedAuction.minimumBid
     )
-    
+
     if (bid.amount < requiredBid) {
       alert(`Bid must be at least ${requiredBid.toFixed(6)} SOL`)
       return
     }
-    
+
     // Show transaction preview
     setPendingTransaction({
       type: 'AOT',
@@ -87,30 +88,30 @@ function AOTAuctionPanel() {
       fee: bid.amount,
       preview: `AOT bid: ${bid.amount} SOL for slot #${selectedSlot}`,
     })
-    
+
     // Submit bid
     submitAOTBid(selectedAuction.auctionId, bid)
-    
+
     // Reset form
     setBidAmount('')
   }
-  
+
   // Generate upcoming slots (next 10 slots, 35+ ahead)
   const availableSlots = Array.from({ length: 10 }, (_, i) => latestSlot + 35 + i)
-  
+
   return (
     <motion.div
       initial="hidden"
       animate="visible"
       variants={fadeInUp}
-      transition={transition}
+      transition={transition as any}
       className="glass rounded-xl p-6"
     >
       <div className="flex items-center space-x-2 mb-4">
         <Calendar className="w-5 h-5 text-neon-purple" />
         <h3 className="text-lg font-semibold text-white">AOT Auction</h3>
       </div>
-      
+
       <div className="space-y-4">
         {/* Slot Selection */}
         <div>
@@ -119,7 +120,7 @@ function AOTAuctionPanel() {
             {availableSlots.map((slot) => {
               const auction = aotAuctions.find(a => a.slotNumber === slot)
               const isSelected = selectedSlot === slot
-              
+
               return (
                 <button
                   key={slot}
@@ -130,11 +131,10 @@ function AOTAuctionPanel() {
                       handleCreateAuction(slot)
                     }
                   }}
-                  className={`p-3 rounded-lg border-2 text-left transition-all ${
-                    isSelected
-                      ? 'border-neon-purple bg-neon-purple/20'
-                      : 'border-gray-700 bg-dark-charcoal hover:border-neon-purple/50'
-                  }`}
+                  className={`p-3 rounded-lg border-2 text-left transition-all ${isSelected
+                    ? 'border-neon-purple bg-neon-purple/20'
+                    : 'border-gray-700 bg-dark-charcoal hover:border-neon-purple/50'
+                    }`}
                 >
                   <div className="font-mono text-white font-semibold">#{slot.toLocaleString()}</div>
                   {auction ? (
@@ -149,7 +149,7 @@ function AOTAuctionPanel() {
             })}
           </div>
         </div>
-        
+
         {/* Auction Details */}
         {selectedAuction && (
           <div className="bg-dark-charcoal rounded-lg p-4 space-y-3">
@@ -191,7 +191,7 @@ function AOTAuctionPanel() {
             )}
           </div>
         )}
-        
+
         {/* Bid Input */}
         {selectedAuction && (
           <>
@@ -213,21 +213,20 @@ function AOTAuctionPanel() {
                 className="w-full bg-dark-charcoal border border-gray-700 rounded-lg px-4 py-2 text-white font-mono focus:border-neon-purple focus:outline-none"
               />
             </div>
-            
+
             <button
               onClick={handleSubmitBid}
               disabled={!bidAmount || !address || parseFloat(bidAmount) < Math.max(
                 selectedAuction.currentHighestBid + selectedAuction.bidIncrement,
                 selectedAuction.minimumBid
               )}
-              className={`w-full py-3 rounded-lg font-semibold transition-all ${
-                bidAmount && address && parseFloat(bidAmount) >= Math.max(
-                  selectedAuction.currentHighestBid + selectedAuction.bidIncrement,
-                  selectedAuction.minimumBid
-                )
-                  ? 'bg-neon-purple text-white hover:opacity-90'
-                  : 'bg-gray-700 text-gray-500 cursor-not-allowed'
-              }`}
+              className={`w-full py-3 rounded-lg font-semibold transition-all ${bidAmount && address && parseFloat(bidAmount) >= Math.max(
+                selectedAuction.currentHighestBid + selectedAuction.bidIncrement,
+                selectedAuction.minimumBid
+              )
+                ? 'bg-neon-purple text-white hover:opacity-90'
+                : 'bg-gray-700 text-gray-500 cursor-not-allowed'
+                }`}
             >
               Place Bid
             </button>

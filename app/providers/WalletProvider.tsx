@@ -18,7 +18,7 @@ export default function WalletProvider({ children }: WalletProviderProps) {
   // Use mainnet-beta or devnet
   const network = WalletAdapterNetwork.Mainnet
   const endpoint = useMemo(() => clusterApiUrl(network), [network])
-  
+
   const [wallets, setWallets] = useState<Adapter[]>([])
 
   // Initialize wallet adapters dynamically to avoid SSR issues
@@ -27,7 +27,7 @@ export default function WalletProvider({ children }: WalletProviderProps) {
       try {
         const walletAdapters = await import('@solana/wallet-adapter-wallets')
         const walletList: Adapter[] = []
-        
+
         // Phantom and Solflare are always available
         if (walletAdapters.PhantomWalletAdapter) {
           walletList.push(new walletAdapters.PhantomWalletAdapter())
@@ -35,27 +35,10 @@ export default function WalletProvider({ children }: WalletProviderProps) {
         if (walletAdapters.SolflareWalletAdapter) {
           walletList.push(new walletAdapters.SolflareWalletAdapter())
         }
-        
-        // BackpackWalletAdapter - check if available
-        try {
-          if (walletAdapters.BackpackWalletAdapter) {
-            walletList.push(new walletAdapters.BackpackWalletAdapter())
-          }
-        } catch (e) {
-          console.warn('BackpackWalletAdapter not available:', e)
-        }
-        
-        // LedgerWalletAdapter - may need special handling
-        try {
-          // Ledger might be in a separate package or need transport
-          // For now, skip if not available
-          if (walletAdapters.LedgerWalletAdapter) {
-            walletList.push(new walletAdapters.LedgerWalletAdapter())
-          }
-        } catch (e) {
-          console.warn('LedgerWalletAdapter not available:', e)
-        }
-        
+
+        // Backpack and Ledger adapters removed to fix build issues
+        // They can be re-added when confirmed available in the package
+
         setWallets(walletList)
       } catch (error) {
         console.error('Error loading wallet adapters:', error)
@@ -71,7 +54,7 @@ export default function WalletProvider({ children }: WalletProviderProps) {
         }
       }
     }
-    
+
     loadWallets()
   }, [])
 

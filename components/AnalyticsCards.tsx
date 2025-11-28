@@ -9,25 +9,25 @@ import { fadeInUp, staggerContainer, transition } from '@/lib/animations'
 function AnalyticsCards() {
   const { analytics } = useMarketStore()
   const { congestion, mevRisk, liquidity } = analytics
-  
+
   const mevRiskLabel = useMemo(() => {
     if (mevRisk < 40) return 'Low'
     if (mevRisk < 70) return 'Medium'
     return 'High'
   }, [mevRisk])
-  
+
   const mevRiskColor = useMemo(() => {
     if (mevRisk < 40) return '#10b981'
     if (mevRisk < 70) return '#f59e0b'
     return '#ef4444'
   }, [mevRisk])
-  
+
   const mevDashArray = useMemo(() => {
     const circumference = 2 * Math.PI * 40
     const offset = circumference - (mevRisk / 100) * circumference
     return `${(mevRisk / 100) * circumference} ${circumference}`
   }, [mevRisk])
-  
+
   return (
     <motion.div
       initial="hidden"
@@ -36,7 +36,7 @@ function AnalyticsCards() {
       className="grid md:grid-cols-3 gap-6"
     >
       {/* Congestion Forecast */}
-      <motion.div variants={fadeInUp} transition={transition} className="glass rounded-xl p-6">
+      <motion.div variants={fadeInUp} transition={transition as any} className="glass rounded-xl p-6">
         <h3 className="text-lg font-semibold text-white mb-4">Congestion Forecast</h3>
         <ResponsiveContainer width="100%" height={150}>
           {congestion.length > 0 ? (
@@ -62,7 +62,7 @@ function AnalyticsCards() {
       </motion.div>
 
       {/* MEV Risk Score */}
-      <motion.div variants={fadeInUp} transition={transition} className="glass rounded-xl p-6">
+      <motion.div variants={fadeInUp} transition={transition as any} className="glass rounded-xl p-6">
         <h3 className="text-lg font-semibold text-white mb-4">MEV Risk Score</h3>
         <div className="flex items-center justify-center h-40">
           <div className="relative w-32 h-32">
@@ -112,7 +112,7 @@ function AnalyticsCards() {
       </motion.div>
 
       {/* Slot Liquidity */}
-      <motion.div variants={fadeInUp} transition={transition} className="glass rounded-xl p-6">
+      <motion.div variants={fadeInUp} transition={transition as any} className="glass rounded-xl p-6">
         <h3 className="text-lg font-semibold text-white mb-4">Slot Liquidity</h3>
         <ResponsiveContainer width="100%" height={150}>
           {liquidity.length > 0 ? (

@@ -92,7 +92,7 @@ export default function Vision() {
                       </tr>
                       <tr className="border-t border-gray-800">
                         <td className="px-4 py-3 font-semibold text-white">Slot marketplace liquidity</td>
-                        <td className="px-4 py-3">Depth across 60s horizon with <2 bps spread</td>
+                        <td className="px-4 py-3">Depth across 60s horizon with &lt; 2 bps spread</td>
                         <td className="px-4 py-3">Lets builders plan large operations without slippage</td>
                       </tr>
                       <tr className="border-t border-gray-800">

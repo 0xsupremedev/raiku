@@ -16,28 +16,28 @@ function JITAuctionPanel() {
   const { currentPrice } = useMarketStore()
   const { address } = useWalletStore()
   const { setPendingTransaction } = useSecurityStore()
-  
+
   const [bidAmount, setBidAmount] = useState('')
   const [priorityFee, setPriorityFee] = useState('')
   const [timeRemaining, setTimeRemaining] = useState(0)
-  
+
   const currentPriorityFee = currentPrice || 0.0045
   const minimumBid = calculateJITMinimumBid(currentPriorityFee)
-  
+
   useEffect(() => {
     if (!activeJITAuction) return
-    
+
     const interval = setInterval(() => {
       const remaining = Math.max(0, activeJITAuction.closesAt - Date.now())
       setTimeRemaining(remaining)
     }, 100)
-    
+
     return () => clearInterval(interval)
   }, [activeJITAuction])
-  
+
   const handleSubmitBid = () => {
     if (!activeJITAuction || !address) return
-    
+
     const bid = {
       bidId: `bid-${Date.now()}`,
       amount: parseFloat(bidAmount),
@@ -45,14 +45,14 @@ function JITAuctionPanel() {
       account: address,
       timestamp: Date.now(),
     }
-    
+
     // Validate bid
     const validation = validateJITBid(bid, currentPriorityFee, minimumBid)
     if (!validation.valid) {
       alert(validation.errors[0])
       return
     }
-    
+
     // Show transaction preview
     setPendingTransaction({
       type: 'JIT',
@@ -60,22 +60,22 @@ function JITAuctionPanel() {
       fee: bid.amount,
       preview: `JIT bid: ${bid.amount} SOL for next slot`,
     })
-    
+
     // Submit bid
     submitJITBid(activeJITAuction.auctionId, bid)
-    
+
     // Reset form
     setBidAmount('')
     setPriorityFee('')
   }
-  
+
   if (!activeJITAuction) {
     return (
       <motion.div
         initial="hidden"
         animate="visible"
         variants={fadeInUp}
-        transition={transition}
+        transition={transition as any}
         className="glass rounded-xl p-6"
       >
         <div className="text-center text-gray-400">
@@ -86,13 +86,13 @@ function JITAuctionPanel() {
       </motion.div>
     )
   }
-  
+
   return (
     <motion.div
       initial="hidden"
       animate="visible"
       variants={fadeInUp}
-      transition={transition}
+      transition={transition as any}
       className="glass rounded-xl p-6"
     >
       <div className="flex items-center justify-between mb-4">
@@ -107,7 +107,7 @@ function JITAuctionPanel() {
           </span>
         </div>
       </div>
-      
+
       <div className="space-y-4">
         <div>
           <label className="text-gray-400 text-sm mb-2 block">
@@ -123,7 +123,7 @@ function JITAuctionPanel() {
             className="w-full bg-dark-charcoal border border-gray-700 rounded-lg px-4 py-2 text-white font-mono focus:border-neon-cyan focus:outline-none"
           />
         </div>
-        
+
         <div>
           <label className="text-gray-400 text-sm mb-2 block">
             Priority Fee (SOL)
@@ -138,7 +138,7 @@ function JITAuctionPanel() {
             className="w-full bg-dark-charcoal border border-gray-700 rounded-lg px-4 py-2 text-white font-mono focus:border-neon-cyan focus:outline-none"
           />
         </div>
-        
+
         <div className="bg-dark-charcoal rounded-lg p-3">
           <div className="flex justify-between text-sm mb-1">
             <span className="text-gray-400">Total Cost</span>
@@ -150,19 +150,18 @@ function JITAuctionPanel() {
             Execution: &lt; 2 seconds
           </div>
         </div>
-        
+
         <button
           onClick={handleSubmitBid}
           disabled={!bidAmount || parseFloat(bidAmount) < minimumBid || !address}
-          className={`w-full py-3 rounded-lg font-semibold transition-all ${
-            bidAmount && parseFloat(bidAmount) >= minimumBid && address
+          className={`w-full py-3 rounded-lg font-semibold transition-all ${bidAmount && parseFloat(bidAmount) >= minimumBid && address
               ? 'bg-neon-gradient text-white hover:opacity-90'
               : 'bg-gray-700 text-gray-500 cursor-not-allowed'
-          }`}
+            }`}
         >
           Submit Sealed Bid
         </button>
-        
+
         {activeJITAuction.currentBids.length > 0 && (
           <div className="text-xs text-gray-400 text-center">
             {activeJITAuction.currentBids.length} bid(s) submitted

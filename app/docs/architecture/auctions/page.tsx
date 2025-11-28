@@ -29,7 +29,7 @@ export default function AuctionArchitecture() {
                   <h2 className="text-2xl font-bold text-white">JIT Loop</h2>
                   <ol className="list-decimal list-inside text-gray-300 space-y-2">
                     <li>Collect sealed bids for 2 seconds.</li>
-                    <li>Validate priority fee >= minBid (currentPriorityFee * 1.05).</li>
+                    <li>Validate priority fee &ge; minBid (currentPriorityFee * 1.05).</li>
                     <li>Sort by amount; highest bid wins first-price allocation.</li>
                     <li>Emit reservation receipt + unlock lane for MEV shield.</li>
                   </ol>
@@ -40,7 +40,7 @@ export default function AuctionArchitecture() {
                   <ol className="list-decimal list-inside text-gray-300 space-y-2">
                     <li>Initialize slot auctions 35–120 slots ahead.</li>
                     <li>Accept incremental bids until closing time.</li>
-                    <li>Anti-sniping: if bid < 30s before close, extend close by 30s.</li>
+                    <li>Anti-sniping: if bid &lt; 30s before close, extend close by 30s.</li>
                     <li>Clearing price becomes the winning bid; we emit a reservation + schedule.</li>
                   </ol>
                 </section>

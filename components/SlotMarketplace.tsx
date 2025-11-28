@@ -8,17 +8,17 @@ import { fadeInUp, transition } from '@/lib/animations'
 
 function SlotMarketplace() {
   const { listings, stats, upcomingSlots } = useSlotMarketplaceStore()
-  
+
   return (
     <motion.div
       initial="hidden"
       animate="visible"
       variants={fadeInUp}
-      transition={transition}
+      transition={transition as any}
       className="glass rounded-xl p-6"
     >
       <h2 className="text-xl font-bold text-white mb-6">Slot Marketplace</h2>
-      
+
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4 mb-6">
         <div className="bg-dark-charcoal rounded-lg p-4">
@@ -40,7 +40,7 @@ function SlotMarketplace() {
           </div>
         </div>
       </div>
-      
+
       {/* Upcoming Slots */}
       <div>
         <h3 className="text-lg font-semibold text-white mb-4">Upcoming AOT Slots</h3>

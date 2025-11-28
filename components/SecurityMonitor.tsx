@@ -37,19 +37,19 @@ function SecurityMonitor() {
     slotSequenceValid,
     slotTimelineIntegrity,
   } = useSecurityStore()
-  
+
   const StatusIcon = statusIcons[rpcStatus]
-  
+
   return (
     <motion.div
       initial="hidden"
       animate="visible"
       variants={fadeInUp}
-      transition={transition}
+      transition={transition as any}
       className="glass rounded-xl p-6"
     >
       <h3 className="text-lg font-semibold text-white mb-4">Security Monitor</h3>
-      
+
       <div className="space-y-4">
         {/* RPC Status */}
         <div className="flex items-center justify-between">
@@ -61,7 +61,7 @@ function SecurityMonitor() {
             {rpcStatus}
           </span>
         </div>
-        
+
         {/* Slot Drift */}
         {slotDrift > 0 && (
           <div className="flex items-center justify-between">
@@ -71,7 +71,7 @@ function SecurityMonitor() {
             </span>
           </div>
         )}
-        
+
         {/* MEV Risk */}
         <div className="flex items-center justify-between">
           <span className="text-gray-300">MEV Risk</span>
@@ -82,7 +82,7 @@ function SecurityMonitor() {
             <span className="text-gray-400 text-sm">({mevRiskScore})</span>
           </div>
         </div>
-        
+
         {/* MEV Attack Alert */}
         {mevAttackDetected && (
           <motion.div
@@ -96,7 +96,7 @@ function SecurityMonitor() {
             </span>
           </motion.div>
         )}
-        
+
         {/* Slot Sequence */}
         <div className="flex items-center justify-between">
           <span className="text-gray-300">Slot Sequence</span>
@@ -111,7 +111,7 @@ function SecurityMonitor() {
             </span>
           </div>
         </div>
-        
+
         {/* Timeline Integrity */}
         <div className="flex items-center justify-between">
           <span className="text-gray-300">Timeline Integrity</span>
